@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Overtime Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--navy:#14283f;--navy2:#1c3854;--blue:#477da6;--teal:#2f9b83;--ink:#25364a;--muted:#8491a1;--line:#e8edf1;--bg:#f5f7f8;--white:#fff;--soft:#eef4f5;--gold:#d6a65d;--red:#bd5b5b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 'DM Sans',sans-serif}
+header{background:linear-gradient(115deg,#14283f 0%,#203f5b 70%,#28516a 100%);color:#fff;padding:24px max(24px,calc((100% - 1280px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff14;border-radius:50%;right:8%;top:-245px;box-shadow:0 0 0 36px #ffffff08,0 0 0 75px #ffffff05}
+header>div,header>button{position:relative;z-index:1}
+.brand{font-size:10px;letter-spacing:2.5px;color:#a9c2d3;font-weight:700}
+h1{margin:5px 0 2px;font:800 26px 'Manrope',sans-serif;letter-spacing:-.7px}
+.subtitle{margin:0;color:#c5d5e0;font-size:12px}
+.wrap{max-width:1280px;margin:26px auto;padding:0 22px;display:grid;grid-template-columns:218px minmax(0,1fr);gap:22px;align-items:start}
+.tabs{display:flex;flex-direction:column;gap:6px;margin:0;padding:12px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 24px #1c334508;position:sticky;top:18px}
+.tab{border:0;background:transparent;color:#68788a;padding:12px 13px;border-radius:9px;cursor:pointer;text-align:left;font:600 13px 'DM Sans',sans-serif;transition:.18s}
+.tab:before{display:inline-block;width:20px;color:#91a1b0;font-size:14px}
+.tab:nth-child(1):before{content:"◫"}.tab:nth-child(2):before{content:"＋"}.tab:nth-child(3):before{content:"↺"}.tab:nth-child(4):before{content:"▥"}.tab:nth-child(5):before{content:"⚙"}
+.tab:hover{background:#f5f8fa;color:var(--navy)}
+.tab.active{background:#eaf3f3;color:#1c665c;font-weight:700;box-shadow:inset 3px 0 var(--teal)}
+.view{min-width:0;animation:fade .22s ease}
+@keyframes fade{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 5px 18px #20344b06}
+.card{position:relative;overflow:hidden;min-height:112px}
+.card:after{content:"";position:absolute;width:74px;height:74px;border-radius:50%;background:#eaf3f3;right:-23px;top:-24px}
+.card small{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.2px;position:relative;z-index:1}
+.card strong{display:block;font:800 23px 'Manrope',sans-serif;letter-spacing:-.6px;margin-top:9px;color:var(--navy);position:relative;z-index:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.panel h2{font:750 16px 'Manrope',sans-serif;margin:0 0 15px;color:var(--navy);letter-spacing:-.2px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:11px;font-weight:700;color:#56677a;letter-spacing:.25px}
+.field input,.field select{padding:11px 12px;border:1px solid #e0e7ec;border-radius:9px;font:13px 'DM Sans',sans-serif;width:100%;background:#fbfcfd;color:var(--ink);transition:.18s}
+.field input:focus,.field select:focus{outline:none;border-color:#77b7aa;box-shadow:0 0 0 3px #2f9b8316;background:white}
+.btn{border:0;border-radius:9px;padding:10px 15px;font:700 12px 'DM Sans',sans-serif;cursor:pointer;transition:.18s}
+.btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.primary{background:var(--navy);color:#fff;box-shadow:0 4px 10px #14283f1a}
+.soft{background:#edf3f5;color:#35546a}
+.danger{background:#fff1f0;color:#ad4d4d}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:11px}
+.result{margin-top:13px;padding:14px 15px;border-radius:11px;background:#eff6f5;border:1px solid #e0efeb}
+.result strong{font:800 23px 'Manrope',sans-serif;color:#236b5c}
+.alert{padding:12px 14px;background:#fff7e9;border:1px solid #f0dfbd;color:#886126;border-radius:10px;margin:11px 0;font-size:12px}
+.success{background:#eff8f4;border-color:#d6eee3;color:#286e58}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:12px 11px;border-bottom:1px solid var(--line);font-size:12px}
+th{color:#8290a0;font-size:10px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;background:#f8fafb}
+td{color:#4b5b6c}tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcfd}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf4f4;color:#38786e;font-size:10px;font-weight:700}
+.hidden{display:none!important}
+.timerbox{padding:17px;border:1px solid #e4ecec;border-radius:12px;background:linear-gradient(145deg,#fbfdfd,#f4f8f8)}
+.timerstate{font:800 22px 'Manrope',sans-serif;color:var(--navy);margin:8px 0 13px}
+.chartbox{height:275px;position:relative}
+.empty{text-align:center;color:var(--muted);padding:26px;font-size:12px}
+.foot{font-size:10px;color:#99a4b0;margin:20px 2px}
+#monthSummary{line-height:2}
+#monthSummary b{color:var(--navy)}
+#timerStart:disabled,#timerStop:disabled{opacity:.45;cursor:not-allowed;transform:none}
+#settings .result{background:#f8fafb;border-color:#e9eef1;color:#526275}
+#settings .result b{color:var(--navy)}
+#settings ul{padding-left:18px;line-height:2}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:14px}.tabs{position:static;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:7px}.tab{text-align:center;padding:10px 5px;font-size:11px}.tab:before{display:block;width:auto;margin-bottom:3px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{padding:20px}.wrap{padding:0 12px;margin:15px auto}.grid2{grid-template-columns:1fr}.panel{padding:15px}.cards{gap:9px}.card{padding:14px;min-height:98px}.card strong{font-size:19px}.tab{font-size:10px}.chartbox{height:230px}}
+.print-only{display:none}
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  html,body{background:#fff!important;color:#172b40!important}
+  header,.tabs,.no-print,.foot{display:none!important}
+  .wrap{display:block!important;max-width:none!important;margin:0!important;padding:0!important}
+  .view{display:none!important;animation:none!important}
+  #reports{display:block!important}
+  #reports>.panel{display:block!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+  #reports .print-only{display:block!important}
+  #reports h2{font-size:19pt!important;margin:0 0 5mm!important;color:#14283f!important}
+  #reports .cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4mm!important;margin:5mm 0!important}
+  #reports .card{min-height:0!important;padding:4mm!important;border:1px solid #dce4e9!important;border-radius:3mm!important;box-shadow:none!important;break-inside:avoid}
+  #reports .card strong{font-size:15pt!important;margin-top:2mm!important}
+  #reports .chartbox{height:58mm!important;margin:5mm 0!important;break-inside:avoid}
+  #reports .tablewrap{overflow:visible!important;border:1px solid #dce4e9!important;border-radius:2mm!important}
+  #reports table{width:100%!important;min-width:0!important;border-collapse:collapse!important}
+  #reports th,#reports td{font-size:9pt!important;padding:3mm 2.5mm!important;border-bottom:1px solid #e5eaee!important;color:#26384a!important}
+  #reports th{background:#f1f5f7!important;color:#526477!important}
+  #reports tr{break-inside:avoid}
+}
+</style></head><body>
+<header><div><div class="brand">PERSONAL WORKSPACE&nbsp; / &nbsp;OVERTIME MANAGEMENT</div><h1>Overtime Tracker</h1><p class="subtitle">Pencatatan dan kalkulator upah lembur pribadi</p></div><button class="btn soft no-print" onclick="window.print()">Cetak / Simpan PDF</button></header>
+<div class="wrap">
+<nav class="tabs no-print">
+<button class="tab active" data-view="dashboard">Dashboard</button><button class="tab" data-view="input">Catat Lembur</button><button class="tab" data-view="history">Riwayat</button><button class="tab" data-view="reports">Rekap & Grafik</button><button class="tab" data-view="settings">Pengaturan</button>
+</nav>
+<section id="dashboard" class="view">
+<div class="cards"><div class="card"><small>Total jam bulan ini</small><strong id="sumHours">0 jam</strong></div><div class="card"><small>Estimasi upah bulan ini</small><strong id="sumAmount">Rp0</strong></div><div class="card"><small>Jumlah catatan</small><strong id="sumCount">0</strong></div><div class="card"><small>Gaji bulanan</small><strong id="salaryCard">Rp0</strong></div></div>
+<div class="grid2"><div class="panel"><h2>Ringkasan bulan ini</h2><p class="muted" id="monthLabel"></p><div id="monthSummary" class="result">Belum ada catatan lembur bulan ini.</div></div>
+<div class="panel"><h2>Pencatat waktu</h2><div class="timerbox"><div class="muted">Status pencatat waktu</div><div class="timerstate" id="timerStatus">Belum dimulai</div><div class="actions"><button class="btn primary" id="timerStart">Mulai lembur</button><button class="btn soft" id="timerStop">Selesai & simpan</button></div><p class="muted">Waktu mulai dan selesai mengikuti jam laptop. Jenis hari diambil dari pilihan saat pencatatan selesai.</p><div class="field"><label>Jenis hari untuk timer</label><select id="timerDay"><option value="workday">Hari kerja</option><option value="holiday">Hari libur</option></select></div></div></div></div>
+<div class="panel" style="margin-top:15px"><h2>Grafik jam lembur bulan ini</h2><div class="chartbox"><canvas id="dashboardChart"></canvas></div></div></section>
+<section id="input" class="view hidden"><div class="panel"><h2>Catat lembur secara manual</h2><div class="grid2"><div class="field"><label>Tanggal lembur</label><input type="date" id="workDate"></div><div class="field"><label>Jenis hari</label><select id="dayType"><option value="workday">Hari kerja</option><option value="holiday">Hari libur</option></select></div><div class="field"><label>Jam mulai</label><input type="time" id="startTime"></div><div class="field"><label>Jam selesai</label><input type="time" id="endTime"></div></div><div class="actions"><button class="btn primary" id="saveRecord">Hitung & simpan lembur</button><button class="btn soft" id="resetInput">Kosongkan</button></div><div id="calcResult"></div><p class="muted">Jika jam selesai lebih awal daripada jam mulai, sistem menganggap lembur melewati tengah malam.</p></div></section>
+<section id="history" class="view hidden"><div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2>Riwayat lembur</h2><div class="actions no-print"><input type="month" id="filterMonth" style="padding:8px;border:1px solid #dce3eb;border-radius:8px"><button class="btn soft" id="clearFilter">Semua</button></div></div><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Waktu</th><th>Durasi</th><th>Jenis hari</th><th>Estimasi upah</th><th class="no-print">Aksi</th></tr></thead><tbody id="recordsBody"></tbody></table></div><div id="historyEmpty" class="empty hidden">Belum ada catatan lembur.</div></div></section>
+<section id="reports" class="view hidden"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Rekap bulanan</h2><div class="actions no-print"><input type="month" id="reportMonth" style="padding:8px;border:1px solid #dce3eb;border-radius:8px"><button class="btn primary" onclick="downloadCSV()">Unduh CSV</button><button class="btn soft" onclick="printReport()">Cetak PDF</button></div></div><div class="print-only" id="printReportTitle">Laporan lembur</div><div class="cards"><div class="card"><small>Total jam</small><strong id="reportHours">0</strong></div><div class="card"><small>Total estimasi upah</small><strong id="reportAmount">Rp0</strong></div><div class="card"><small>Jumlah lembur</small><strong id="reportCount">0</strong></div><div class="card"><small>Rata-rata per catatan</small><strong id="reportAverage">Rp0</strong></div></div><div class="chartbox"><canvas id="reportChart"></canvas></div><div class="tablewrap" style="margin-top:15px"><table><thead><tr><th>Tanggal</th><th>Durasi</th><th>Jenis hari</th><th>Estimasi upah</th></tr></thead><tbody id="reportBody"></tbody></table></div></div></section>
+<section id="settings" class="view hidden"><div class="panel"><h2>Pengaturan perhitungan</h2><p class="muted">Pengaturan ini digunakan untuk menghitung estimasi upah pada catatan baru.</p><div class="field"><label>Gaji bulanan (Rp)</label><input type="number" id="salary" min="1" step="1" placeholder="Contoh: 5190000"></div><div class="field"><label>Sistem hari kerja</label><select id="workweek"><option value="5">5 hari kerja per minggu</option><option value="6">6 hari kerja per minggu</option></select></div><button class="btn primary" id="saveSettings">Simpan pengaturan</button><div id="settingsMessage" class="muted" style="margin-top:10px"></div><div class="result"><b>Rumus yang digunakan</b><ul><li>Upah sejam = gaji bulanan ÷ 173.</li><li>Hari kerja: jam pertama × 1,5; jam berikutnya × 2.</li><li>Hari libur (6 hari kerja): 7 jam pertama × 2; jam ke-8 × 3; berikutnya × 4.</li><li>Hari libur (5 hari kerja): 8 jam pertama × 2; jam ke-9 × 3; berikutnya × 4.</li></ul><small class="muted">Acuan perhitungan: PP 35 Tahun 2021. Hasil merupakan estimasi dan perlu disesuaikan dengan kondisi serta ketentuan ketenagakerjaan yang berlaku.</small></div></div></section>
+<p class="foot">Data tersimpan di database lokal pada laptop ini. Lakukan pencadangan berkala dengan menyalin file overtime.db saat aplikasi ditutup.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);let settings={monthly_salary:5190000,workweek_days:5},records=[],timer=null,chartA=null,chartB=null;
+const rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID');const hours=m=>(m/60).toLocaleString('id-ID',{maximumFractionDigits:2});
+async function api(url,opts={}){let r=await fetch(url,{headers:{'Content-Type':'application/json'},...opts});let d=await r.json().catch(()=>({detail:'Respons server tidak terbaca'}));if(!r.ok)throw Error(d.detail||'Terjadi kesalahan');return d}
+function show(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==view));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='history')renderHistory();if(view==='reports')renderReport()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.view));
+function today(){return new Date().toISOString().slice(0,10)}
+async function load(){try{settings=await api('/api/settings');records=await api('/api/records');timer=await api('/api/timer');$('salary').value=settings.monthly_salary;$('workweek').value=settings.workweek_days;$('salaryCard').textContent=rupiah(settings.monthly_salary);$('workDate').value=today();$('reportMonth').value=today().slice(0,7);$('monthLabel').textContent=new Date().toLocaleDateString('id-ID',{month:'long',year:'numeric'});renderDashboard();renderHistory();renderTimer()}catch(e){alert('Tidak dapat terhubung ke server: '+e.message)}}
+function renderDashboard(){let month=today().slice(0,7),a=records.filter(x=>x.work_date.startsWith(month)),mins=a.reduce((s,x)=>s+x.duration_minutes,0),amount=a.reduce((s,x)=>s+x.amount,0);$('sumHours').textContent=hours(mins)+' jam';$('sumAmount').textContent=rupiah(amount);$('sumCount').textContent=a.length;$('salaryCard').textContent=rupiah(settings.monthly_salary);$('monthSummary').innerHTML=`<b>${hours(mins)} jam</b><br>Estimasi upah: <b>${rupiah(amount)}</b><br>${a.length} catatan tersimpan`;drawChart('dashboardChart',a)}
+function drawChart(id,data){let grouped={};data.forEach(r=>grouped[r.work_date]=(grouped[r.work_date]||0)+r.duration_minutes/60);let labels=Object.keys(grouped).sort();let vals=labels.map(k=>+grouped[k].toFixed(2));let ctx=$(id);if(!ctx)return;let old=id==='dashboardChart'?chartA:chartB;if(old)old.destroy();let c=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Jam lembur',data:vals,borderRadius:5,backgroundColor:'#477da6'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,title:{display:true,text:'Jam'}}}}});if(id==='dashboardChart')chartA=c;else chartB=c}
+function renderHistory(){let month=$('filterMonth').value;let list=records.filter(r=>!month||r.work_date.startsWith(month));$('recordsBody').innerHTML=list.map(r=>`<tr><td>${r.work_date}</td><td>${r.start_time}–${r.end_time}</td><td>${hours(r.duration_minutes)} jam</td><td><span class="status">${r.day_type==='workday'?'Hari kerja':'Hari libur'}</span></td><td><b>${rupiah(r.amount)}</b></td><td class="no-print"><button class="btn danger" onclick="removeRecord(${r.id})">Hapus</button></td></tr>`).join('');$('historyEmpty').classList.toggle('hidden',list.length>0)}
+async function removeRecord(id){if(!confirm('Hapus catatan lembur ini?'))return;try{await api('/api/records/'+id,{method:'DELETE'});await refresh()}catch(e){alert(e.message)}}
+function renderReport(){let month=$('reportMonth').value||today().slice(0,7),a=records.filter(x=>x.work_date.startsWith(month)),mins=a.reduce((s,x)=>s+x.duration_minutes,0),amt=a.reduce((s,x)=>s+x.amount,0);$('reportHours').textContent=hours(mins)+' jam';$('reportAmount').textContent=rupiah(amt);$('reportCount').textContent=a.length;$('reportAverage').textContent=rupiah(a.length?Math.round(amt/a.length):0);$('reportBody').innerHTML=a.map(r=>`<tr><td>${r.work_date}</td><td>${hours(r.duration_minutes)} jam</td><td>${r.day_type==='workday'?'Hari kerja':'Hari libur'}</td><td>${rupiah(r.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Tidak ada data pada bulan ini.</td></tr>';drawChart('reportChart',a)}
+async function refresh(){records=await api('/api/records');renderDashboard();renderHistory();renderReport()}
+$('saveRecord').onclick=async()=>{try{let d={work_date:$('workDate').value,start_time:$('startTime').value,end_time:$('endTime').value,day_type:$('dayType').value};if(!d.work_date||!d.start_time||!d.end_time)throw Error('Lengkapi tanggal, jam mulai, dan jam selesai.');let out=await api('/api/records',{method:'POST',body:JSON.stringify(d)});let r=out.record;$('calcResult').innerHTML=`<div class="result success"><div class="muted">Catatan berhasil disimpan · ${hours(r.duration_minutes)} jam</div><strong>${rupiah(r.amount)}</strong><div class="muted">Estimasi upah lembur</div></div>`+(out.warnings.length?'<div class="alert">'+out.warnings.join('<br>')+'</div>':'');await refresh()}catch(e){$('calcResult').innerHTML='<div class="alert">'+e.message+'</div>'}};
+$('resetInput').onclick=()=>{$('startTime').value='';$('endTime').value='';$('calcResult').innerHTML=''};
+$('filterMonth').onchange=renderHistory;$('clearFilter').onclick=()=>{$('filterMonth').value='';renderHistory()};$('reportMonth').onchange=renderReport;
+$('saveSettings').onclick=async()=>{try{settings=await api('/api/settings',{method:'PUT',body:JSON.stringify({monthly_salary:Number($('salary').value),workweek_days:Number($('workweek').value)})});$('settingsMessage').textContent='Pengaturan berhasil disimpan.';await refresh()}catch(e){$('settingsMessage').textContent=e.message}};
+async function renderTimer(){timer=await api('/api/timer');let running=!!timer.started_at;$('timerStatus').textContent=running?'Dimulai '+new Date(timer.started_at).toLocaleString('id-ID'):'Belum dimulai';$('timerStart').disabled=running;$('timerStop').disabled=!running}
+$('timerStart').onclick=async()=>{try{await api('/api/timer/start',{method:'POST'});await renderTimer()}catch(e){alert(e.message)}};
+$('timerStop').onclick=async()=>{try{let r=await api('/api/timer/stop?day_type='+$('timerDay').value,{method:'POST'});alert('Lembur tersimpan: '+hours(r.record.duration_minutes)+' jam · '+rupiah(r.record.amount)+(r.warnings.length?'\n'+r.warnings.join('\n'):''));await refresh();await renderTimer()}catch(e){alert(e.message)}};
+function downloadCSV(){const month=$('reportMonth').value||today().slice(0,7);location.href='/api/export.csv?month='+encodeURIComponent(month)}
+function printReport(){
+  const month=$('reportMonth').value||today().slice(0,7);
+  const [year,number]=month.split('-');
+  const label=new Date(Number(year),Number(number)-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  $('printReportTitle').textContent='Laporan Lembur — '+label;
+  document.body.classList.add('print-report');
+  window.print();
+}
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-report'));
+load();
+</script></body></html>
